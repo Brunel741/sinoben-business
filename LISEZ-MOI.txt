@@ -1,0 +1,41 @@
+SINOBEN V3 — ESPACE ÉQUIPE PRIVÉ
+================================
+
+CE QUI EST INCLUS
+- Interface SinoBen issue de la V2 : clients, commandes multi-articles, paiements, expéditions, finances, dépenses, catalogue, export CSV et sauvegarde JSON.
+- Connexion par e-mail/mot de passe Supabase Auth.
+- Données communes stockées dans Supabase, chargées à la connexion et synchronisées en temps réel entre appareils.
+- Accès isolé par espace d'équipe avec Row Level Security (RLS).
+- Contrôle de version côté base : si deux personnes modifient simultanément, la seconde écriture est refusée et la version cloud est rechargée au lieu d'écraser silencieusement les données.
+
+IMPORTANT : L'APPLICATION N'EST PAS ENCORE RELIÉE À TON PROJET. Il faut créer ton projet Supabase, exécuter le SQL et configurer l'URL + la clé publique. Je ne peux pas créer un projet dans ton compte sans accès autorisé.
+
+MISE EN SERVICE
+1. Va sur https://supabase.com/ et crée un projet (région proche de ton équipe, mot de passe DB fort). Le plan gratuit peut convenir pour démarrer; vérifie les limites et règles de pause actuelles.
+2. Dans Authentication > Users, crée/invite ton compte propriétaire avec son e-mail et un mot de passe fort. Désactive les inscriptions publiques dans Authentication > Providers / User signups (selon l'interface actuelle).
+3. Ouvre SQL Editor, colle le contenu de supabase_setup.sql. AVANT l'exécution, remplace OWNER@EXAMPLE.COM par l'e-mail exact de ton compte propriétaire.
+4. Exécute le SQL. Il crée l'espace SinoBen, la table de données, les règles RLS et le canal Realtime. Garde le workspace UUID affiché dans les notices.
+5. Dans Project Settings > API, copie Project URL et la clé publishable/anon publique. Ne copie JAMAIS la clé secret/service_role.
+6. Déploie le dossier sur un hébergeur HTTPS (GitHub Pages gratuit pour un dépôt public, ou un hébergement statique privé adapté). Ouvre le site : l'écran de connexion demandera URL et clé publique une seule fois par navigateur.
+7. Connecte-toi avec le compte propriétaire.
+8. Pour chaque membre : invite/crée son compte dans Authentication > Users, puis exécute la requête INSERT commentée à la fin du SQL avec le workspace UUID et son e-mail. Le membre pourra ensuite se connecter.
+
+CONFIGURATION DANS L'APPLICATION
+À la première ouverture, colle Project URL et la clé publique anon/publishable dans le panneau de configuration. Ces paramètres sont stockés localement dans le navigateur. Les données commerciales, elles, sont stockées dans Supabase.
+
+SÉCURITÉ
+- Ne mets jamais la clé secret/service_role dans le navigateur ou dans un fichier publié.
+- Ne partage pas les mots de passe. Chaque collaborateur doit avoir son propre compte.
+- RLS limite les lignes aux membres inscrits dans workspace_members.
+- Le site web peut être publiquement accessible comme page de connexion, mais les données ne le sont pas sans authentification autorisée.
+- Prévois des sauvegardes JSON régulières. Le stockage Supabase n'est pas un substitut à une stratégie de sauvegarde.
+- La version actuelle utilise un document de données par espace avec contrôle de version. Les modifications simultanées sont détectées; en cas de conflit, une version est rechargée et l'utilisateur doit vérifier/réappliquer sa saisie.
+
+HÉBERGEMENT
+Le dossier peut être déployé sur un hébergeur statique HTTPS. Pour un dépôt GitHub Pages public, ne mets aucune donnée client dans les fichiers du dépôt; seul le code de l'application y figure. Les données sont dans Supabase, protégées par RLS.
+
+FICHIERS
+- index.html : application
+- supabase_setup.sql : base de données, politiques de sécurité, bootstrap propriétaire et invitation d'équipe
+- config.example.js : exemple facultatif de configuration (l'application propose la configuration à l'écran)
+- manifest.webmanifest / icon.svg / sw.js : installation PWA
